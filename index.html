@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>LONGX • Liquidity Intelligence — Interactive Demo</title>
+<style>
+:root{
+  --bg:#080a0f;--bg2:#0b0f15;--panel:#11151c;--panel2:#0e1117;--line:#4a2229;--line2:#6a3038;
+  --red:#ff4458;--red2:#b20f20;--green:#18dca1;--green2:#0ab978;--gold:#ffc949;--orange:#ff9a20;
+  --text:#eef0f5;--muted:#a6acb8;--soft:#cad0d8;--blue:#53a8ff;--shadow:0 12px 30px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;font-family:Segoe UI,Inter,Arial,sans-serif;color:var(--text);
+  background:
+    radial-gradient(circle at 92% 100%, rgba(124,12,25,.45), transparent 26%),
+    radial-gradient(circle at 0% 0%, rgba(78,11,18,.18), transparent 30%),
+    linear-gradient(180deg,#090b10,#090c12 35%,#07090d 100%);
+  overflow:hidden;
+}
+button,select{font:inherit}
+.app{display:grid;grid-template-rows:78px 1fr;height:100%}
+.topbar{
+  display:grid;grid-template-columns:auto auto 1fr auto;gap:20px;align-items:center;
+  padding:10px 22px;border-bottom:1px solid #482128;
+  background:linear-gradient(180deg,#0f1117,#0a0c11 65%,#090b10);
+  box-shadow:0 6px 18px rgba(0,0,0,.35);z-index:5;
+}
+.icon-btn{width:38px;height:38px;border-radius:10px;border:1px solid #342731;background:#0f1318;color:#cfd4dd;display:grid;place-items:center;cursor:pointer;transition:.18s}
+.icon-btn:hover{border-color:#7b3943;color:#fff;box-shadow:0 0 0 1px rgba(255,68,88,.2),0 0 18px rgba(255,68,88,.15)}
+.brand{line-height:1;user-select:none}
+.brand .logo{font-size:52px;font-weight:1000;letter-spacing:-4px;font-style:italic;line-height:.82;background:linear-gradient(#fff 18%,#c5c9cf 42%,#6e727d 50%,#ededf2 60%,#8f939d 88%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand .logo em{font-style:italic;color:var(--red);text-shadow:0 0 18px rgba(255,68,88,.45)}
+.brand small{display:block;font-size:10px;letter-spacing:2.7px;color:#d8d6da;margin-left:5px}
+.nav{display:flex;gap:8px;align-items:center;min-width:0;overflow:auto hidden;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav button{
+  padding:13px 18px;border-radius:12px;border:1px solid transparent;color:#d9dee7;
+  background:transparent;cursor:pointer;white-space:nowrap;transition:.18s;position:relative;
+}
+.nav button:hover{background:#151922;border-color:#33212a}
+.nav button.active{background:linear-gradient(180deg,#4d1018,#881623 82%,#c71c2e);border-color:#db4452;box-shadow:inset 0 -1px 14px rgba(255,95,111,.25),0 0 18px rgba(255,62,80,.18)}
+.nav button .nicon,.side button .nicon{opacity:.95;margin-right:8px}
+.status{display:flex;align-items:center;gap:14px}
+.live-pill{padding:9px 14px;border-radius:11px;border:1px solid #16342b;background:linear-gradient(180deg,#0e1a17,#0e1317);font-weight:650;color:#9bffd5}
+.live-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 12px rgba(24,220,161,.8);margin-right:8px;animation:pulse 1.8s infinite}
+.demo{padding:6px 8px;border-radius:7px;border:1px solid #54422d;color:#ffdc90;background:#1b1610;font-size:11px;letter-spacing:.7px}
+.avatar{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;border:1px solid #87614b;background:#21242a;color:#fff}
+.content{display:grid;grid-template-columns:210px 1fr;height:calc(100vh - 78px)}
+.side{
+  position:relative;border-right:1px solid #4f232a;padding:22px 8px 14px;overflow:hidden;
+  background:linear-gradient(155deg,#101116 10%,#130b0f 62%,#390a12 82%,#090a0d 98%);
+  display:flex;flex-direction:column;gap:7px;
+}
+.side::after{content:'';position:absolute;left:-80px;top:61%;width:390px;height:2px;background:#f0424e;transform:rotate(-39deg);box-shadow:0 0 14px 3px rgba(236,25,45,.7);opacity:.95;pointer-events:none}
+.side button{position:relative;z-index:1;text-align:left;padding:13px 16px;border-radius:12px;border:1px solid transparent;background:transparent;color:#e7e9ee;cursor:pointer;transition:.18s;font-size:17px}
+.side button:hover{background:#171920;border-color:#34222b}
+.side button.active{background:linear-gradient(180deg,#4a1018,#8a1623 82%,#cb1c2e);border-color:#de4654;box-shadow:0 0 20px rgba(255,62,80,.15)}
+.side .nicon{display:inline-block;min-width:24px;color:#c3c7d0}
+.side-foot{position:relative;z-index:1;margin-top:auto;text-align:center;padding-top:18px}
+.bull-svg{width:100%;height:150px;opacity:.92;filter:drop-shadow(0 0 12px rgba(255,175,55,.12))}
+.side-logo{font-size:33px;font-weight:1000;font-style:italic;letter-spacing:-2px;line-height:1}
+.side-logo em{color:var(--red)}
+.side-desc{font-size:8px;letter-spacing:1.1px;color:#d3cacc;line-height:1.45;margin-top:5px}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:12px;padding:14px;overflow:hidden}
+.column{min-width:0;display:flex;flex-direction:column;gap:12px;overflow:hidden}
+.panel{
+  background:linear-gradient(165deg,#171a21 0%,#0d1015 38%,#11141b 76%,#1b1016 100%);
+  border:1px solid #58262e;border-radius:14px;box-shadow:var(--shadow), inset 0 0 22px rgba(255,70,88,.04);
+  min-width:0;
+}
+.panel-header{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid rgba(99,43,52,.6);background:linear-gradient(100deg,rgba(94,18,29,.42),transparent 74%)}
+.panel-header .title{font-size:18px;font-weight:700;letter-spacing:.1px}
+.panel-header .subtitle{font-size:12px;color:var(--muted);margin-left:4px;font-weight:500}
+.panel-body{padding:12px 14px}
+.spread{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.tag{padding:4px 8px;border-radius:8px;font-size:12px;border:1px solid #37414d;background:#171b22;color:#e9edf5}
+.tag.pro{background:linear-gradient(180deg,#ffe88f,#f7b838);color:#341900;border-color:#e2b33a;font-weight:800}
+.select-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.selector,.tabs{display:flex;align-items:center;gap:6px;min-width:0}
+.select-box{padding:10px 12px;border:1px solid #6a3039;border-radius:11px;background:linear-gradient(180deg,#181b22,#0e1117);display:flex;gap:10px;align-items:center;font-weight:700;min-width:160px}
+.coin{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:linear-gradient(180deg,#f2bf2a,#e19f00);color:#fff;font-size:18px}
+.tabs-wrap{display:flex;align-items:center;gap:4px;padding:4px;border:1px solid #2c2f39;border-radius:11px;background:linear-gradient(180deg,#1b1e26,#0b0d12)}
+.tabs-wrap button,.pill-group button,.toggle-btn,.mini-btn,.action-btn,.filter-chip,.click-card{cursor:pointer;transition:.18s}
+.tabs-wrap button{padding:9px 12px;border-radius:8px;border:1px solid transparent;background:transparent;color:#e4e8ef}
+.tabs-wrap button:hover,.pill-group button:hover,.mini-btn:hover,.filter-chip:hover{background:#1a1e27}
+.tabs-wrap button.active,.pill-group button.active,.toggle-btn.active{background:linear-gradient(180deg,#5a1820,#a01c2a);border-color:#d64552;box-shadow:0 0 15px rgba(224,45,54,.25)}
+.toggle-btn{padding:9px 12px;border-radius:10px;border:1px solid #2f3037;background:#11151b;color:#dde1e8}
+.toolbar{width:44px;flex:0 0 44px;border:1px solid #343842;border-radius:10px;background:#10151c;display:flex;flex-direction:column;justify-content:space-around;align-items:center;padding:7px 0}
+.toolbar button{width:30px;height:30px;border-radius:8px;border:1px solid transparent;background:transparent;color:#d8dbe2;cursor:pointer;transition:.18s}
+.toolbar button:hover{background:#1a1e27;border-color:#313948}
+.chart-shell{display:flex;gap:8px;height:370px}
+.chart-wrap{flex:1;min-width:0;border:1px solid #2a2d35;border-radius:12px;overflow:hidden;background:linear-gradient(180deg,#081018,#05080d)}
+.chart-wrap svg{display:block;width:100%;height:100%}
+.metrics-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.metric-card{padding:12px 13px;min-height:124px}
+.label{font-size:15px;font-weight:700;margin-bottom:8px}
+.big-score{font-size:50px;font-weight:900;color:var(--gold);line-height:1;text-shadow:0 0 18px rgba(255,201,73,.22)}
+.big-score small{font-size:20px;color:#bdc1c8;font-weight:500}
+.segments{display:flex;gap:4px;margin-top:10px}.segments span{height:11px;flex:1;border-radius:4px;background:#262c35}.segments span.on{background:linear-gradient(180deg,#4dfcb9,#11ba79);box-shadow:0 0 10px rgba(19,228,139,.4)}
+.status-word{margin-top:18px;text-align:center;font-size:33px;font-weight:900;color:var(--green);text-shadow:0 0 16px rgba(24,220,161,.22)}
+.note{text-align:center;color:#ccd2db;font-size:13px;margin-top:8px}
+.kv{display:flex;justify-content:space-between;gap:8px;padding:6px 8px;border-radius:7px;background:rgba(255,255,255,.03);margin-bottom:6px;font-size:13px}
+.kv strong{white-space:nowrap}
+.conf-list{display:grid;gap:6px}.conf-item{display:flex;justify-content:space-between;align-items:center;padding:6px 8px;border-radius:7px;background:rgba(255,255,255,.03)}
+.ok{display:inline-grid;place-items:center;width:19px;height:19px;border-radius:50%;background:#00aa78;color:#fff;box-shadow:0 0 8px rgba(0,201,140,.35)}
+.tracker{padding-bottom:8px}
+.tracker-top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 14px;border-bottom:1px solid rgba(99,43,52,.6);background:linear-gradient(100deg,rgba(94,18,29,.42),transparent 74%)}
+.stage-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;padding:24px 16px 18px}
+.stage{position:relative;padding:22px 10px 11px;min-height:88px;border-radius:13px;border:1px solid #265c48;background:radial-gradient(ellipse at 50% 0,#0b3b29,#091818 78%);text-align:center;font-size:13px;line-height:1.38}
+.stage::after{content:'›';position:absolute;right:-12px;top:28%;font-size:30px;color:var(--green)}
+.stage:last-child::after{display:none}
+.stage .num{position:absolute;left:50%;top:-15px;transform:translateX(-50%);width:31px;height:31px;border-radius:50%;display:grid;place-items:center;font-size:17px;font-weight:800;background:#00b77c;box-shadow:0 0 15px rgba(0,218,139,.55)}
+.stage.current{color:#ffdd75;border-color:#ffbf2f;background:radial-gradient(ellipse at 50% 0,#614210,#1b170c 80%);box-shadow:inset 0 0 14px rgba(255,166,17,.16),0 0 18px rgba(255,181,22,.13)}
+.stage.current .num{background:#8e5d02;border:2px solid #ffd14a;box-shadow:0 0 15px rgba(255,194,43,.55)}
+.stage.pending{border-color:#575b66;background:linear-gradient(180deg,#191d24,#0e1016)}
+.stage.pending .num{background:#343946;border:1px solid #7a8190;box-shadow:none}
+.footnote{font-size:11px;color:#b4a8ac;padding:0 14px 12px;line-height:1.45}
+.ai-card .hero{display:grid;grid-template-columns:74px 1fr;gap:12px;align-items:center;margin-bottom:12px}
+.ai-orb{width:72px;height:72px;border-radius:18px;border:1px solid #0e7e59;background:radial-gradient(circle at 45% 35%,rgba(29,255,182,.18),rgba(5,35,25,.7));display:grid;place-items:center;position:relative;overflow:hidden}
+.ai-orb::before,.ai-orb::after{content:'';position:absolute;border-radius:50%;border:1px solid rgba(255,123,73,.5)}
+.ai-orb::before{width:62px;height:62px;animation:spin 8s linear infinite}
+.ai-orb::after{width:88px;height:28px;border-color:rgba(255,89,73,.45);transform:rotate(-18deg);animation:spin2 6.5s linear infinite}
+.ai-orb span{font-size:30px;font-weight:900;color:#ffdb9d;text-shadow:0 0 14px rgba(255,169,44,.45)}
+.ai-title small{display:block;color:var(--soft);margin-bottom:4px}.ai-title strong{display:block;font-size:26px;color:var(--green);line-height:1.25}.pill{display:inline-block;padding:5px 9px;border-radius:999px;border:1px solid #3d4047;background:#242830;font-size:12px;margin-top:7px}
+.ai-copy{font-size:14px;line-height:1.6;color:#e1e5ec;margin:0}
+.scenario-grid{display:grid;gap:8px}.scenario{display:flex;gap:11px;align-items:flex-start;padding:12px;border:1px solid #2b3038;border-radius:11px;background:linear-gradient(145deg,#171a21,#0c0f14)}
+.scenario .arrow{font-size:26px;line-height:1;margin-top:2px}.scenario strong{display:block;margin-bottom:3px}.scenario.green strong,.scenario.green .arrow{color:var(--green)}.scenario.red strong,.scenario.red .arrow{color:#ff5661}
+.list{display:grid;gap:9px}.list .item{padding:10px 12px;border-radius:10px;border:1px solid #283039;background:rgba(255,255,255,.025)}
+.bar-row{display:flex;align-items:center;gap:9px;margin:13px 0}.bar-row .tf{padding:5px 8px;background:#22252d;border-radius:6px;font-size:13px;min-width:42px;text-align:center}.bar{height:14px;background:#252a31;border-radius:999px;overflow:hidden;flex:1}.bar span{display:block;height:100%;background:linear-gradient(180deg,#4af6b2,#0db979);box-shadow:0 0 8px rgba(0,218,139,.44)}
+.info-stack{display:flex;flex-direction:column;gap:12px}
+.mini-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.small-stat{padding:10px 12px;border-radius:12px;border:1px solid #2d3340;background:rgba(255,255,255,.025)}
+.small-stat .value{font-size:32px;font-weight:900;margin-top:8px}
+.table-wrap{overflow:auto}.table{width:100%;border-collapse:collapse;font-size:13px}.table th,.table td{padding:10px 10px;border-bottom:1px solid rgba(72,76,88,.35);text-align:left;white-space:nowrap}.table th{color:#b5bcc6;font-weight:600}.badge{padding:4px 8px;border-radius:999px;font-weight:800;font-size:12px;display:inline-block}.buy{background:#113125;color:#59ffb8;border:1px solid #1d7354}.sell{background:#34111a;color:#ff6474;border:1px solid #8f2c3a}.grade{padding:4px 8px;border-radius:7px;background:#3f2b00;color:#ffd255;border:1px solid #8d6f1c;font-weight:800}
+.radar-shell{display:grid;grid-template-columns:310px 1fr;gap:12px;align-items:start}
+.radar-svg{width:100%;height:auto;display:block}
+.signal-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.signal-card{padding:12px;border-radius:14px;border:1px solid #2f353f;background:linear-gradient(145deg,#151920,#0d1016);cursor:pointer;transition:.18s;position:relative;overflow:hidden}
+.signal-card:hover{transform:translateY(-1px);box-shadow:0 10px 20px rgba(0,0,0,.25), inset 0 0 18px rgba(255,255,255,.02)}
+.signal-card.active{border-color:#ff5565;box-shadow:0 0 0 1px rgba(255,85,101,.35),0 0 18px rgba(255,85,101,.15)}
+.signal-card.buycard{box-shadow: inset 0 0 0 1px rgba(25,220,161,.18)} .signal-card.sellcard{box-shadow: inset 0 0 0 1px rgba(255,84,101,.18)}
+.signal-card .head{display:flex;justify-content:space-between;gap:8px;align-items:start;margin-bottom:8px}.signal-card .pair{font-size:15px;font-weight:800}.signal-card .price{font-size:18px;font-weight:900}.confidence-stack{display:flex;flex-direction:column;align-items:flex-end;gap:4px}.confidence-stack strong{font-size:28px;line-height:1}
+.market-gauge{display:grid;gap:10px}.gauge{height:22px;border-radius:999px;background:linear-gradient(90deg,#15d69b,#ffcb49,#ff5361);padding:3px}.gauge span{display:block;height:100%;width:68%;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.3),rgba(255,255,255,.06));box-shadow:inset 0 0 8px rgba(255,255,255,.25)}
+.filter-wrap{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.filter-chip{padding:8px 12px;border-radius:999px;border:1px solid #343843;background:#11141a;color:#dee3eb}.filter-chip.active{background:linear-gradient(180deg,#5a1820,#a01c2a);border-color:#d64552}
+.kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.kpi{padding:12px 14px}.kpi .num{font-size:40px;font-weight:900;margin-top:8px}.kpi .delta{font-weight:800;font-size:14px}
+.meter-list{display:grid;gap:12px}.meter{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}.meter .mbar{height:14px;border-radius:999px;background:#252a31;overflow:hidden}.meter .mbar span{display:block;height:100%;border-radius:999px;background:linear-gradient(180deg,#47f6b1,#0db979)}
+.dual-card{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.scenario-box{padding:12px;border-radius:14px;border:1px solid #2a313a;background:linear-gradient(145deg,#151920,#0d1016)}
+.confluence-gauge{display:grid;grid-template-columns:130px 1fr;gap:12px;align-items:center}
+.circle-progress{width:120px;height:120px;border-radius:50%;background:conic-gradient(#2fe8aa 0 302deg,#20252e 302deg 360deg);display:grid;place-items:center}
+.circle-progress::after{content:'';width:88px;height:88px;border-radius:50%;background:#0f1319;box-shadow:inset 0 0 14px rgba(255,255,255,.04)}
+.circle-progress strong{position:absolute;font-size:30px;font-weight:900}
+.timeline{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.timeline .tl{padding:10px;border-radius:11px;border:1px solid #2f353f;background:rgba(255,255,255,.025);text-align:center;font-size:12px}
+.trade-grid{display:grid;grid-template-columns:1.2fr .9fr;gap:12px}
+.form-stack{display:grid;gap:10px}.field{display:grid;gap:6px}.field label{font-size:13px;color:#c8ced7}.input-like{padding:12px 12px;border-radius:10px;border:1px solid #323945;background:#10141a;color:#f0f3f8;display:flex;justify-content:space-between;align-items:center}.checklist{display:grid;gap:8px}.check{display:flex;align-items:center;gap:9px;padding:10px;border-radius:10px;border:1px solid #2c333d;background:rgba(255,255,255,.025)}.check .box{width:18px;height:18px;border-radius:5px;border:1px solid #6e7685;display:grid;place-items:center}.check.done .box{border-color:#1f8c68;background:#123c31;color:#76ffd0}
+.action-row{display:flex;gap:8px;flex-wrap:wrap}.action-btn{padding:10px 13px;border-radius:10px;border:1px solid #333844;background:#12161d;color:#edf0f4}.action-btn.primary{background:linear-gradient(180deg,#4d1018,#8d1624);border-color:#d84451}
+.hidden{display:none !important}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.18);opacity:.7}}
+@keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+@keyframes spin2{from{transform:rotate(-18deg)}to{transform:rotate(342deg)}}
+@media (max-width: 1480px){
+  .main{grid-template-columns:minmax(0,1fr) 330px}
+  .metrics-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width: 1280px){
+  .content{grid-template-columns:84px 1fr}
+  .side button span.txt,.side-foot .side-desc,.side-logo{display:none}
+  .side button{padding:13px 0;text-align:center}.side .nicon{margin:0}
+  .main{grid-template-columns:1fr;overflow:auto}.column{overflow:visible}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <button class="icon-btn" title="Menu">☰</button>
+    <div class="brand"><div class="logo">LONG<em>X</em></div><small>LIQUIDITY INTELLIGENCE</small></div>
+    <nav class="nav" id="topNav"></nav>
+    <div class="status">
+      <div class="demo">INTERACTIVE DEMO</div>
+      <div class="live-pill"><span class="live-dot"></span>Live UI</div>
+      <button class="icon-btn" title="Thông báo">🔔</button>
+      <div class="avatar">👤</div>
+    </div>
+  </header>
+  <div class="content">
+    <aside class="side">
+      <div id="sideNav"></div>
+      <div class="side-foot">
+        <svg class="bull-svg" viewBox="0 0 260 170" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M36 118C61 100 84 89 105 86C121 84 132 72 145 64C159 56 178 57 190 69L210 58L203 80L226 92L218 109L193 111L182 124L180 146L166 145L160 123L130 126L122 147H107L108 126L91 116L78 142L65 140L74 109L54 94L49 70L56 70L59 85L72 100C79 90 87 84 96 80L119 57L89 35L94 25L130 44L152 31L160 14L169 16L166 33L188 36L216 21L222 31L201 52L221 55L220 65L196 68L184 78L178 90" stroke="#f9c244" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M46 116C83 95 124 87 173 88C145 96 117 110 89 130" stroke="#f3921d" stroke-width="4" stroke-linecap="round"/>
+        </svg>
+        <div class="side-logo">LONG<em>X</em></div>
+        <div class="side-desc">SMART MONEY × LIQUIDITY<br>REAL-TIME MARKET INTELLIGENCE</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <section class="column" id="leftCol"></section>
+      <aside class="column" id="rightCol"></aside>
+    </main>
+  </div>
+</div>
+
+<script>
+const appState = {
+  page:'liquidity',
+  asset:'XAUUSD',
+  timeframe:'M15',
+  chartMode:'Biểu đồ',
+  selectedSignal:'XAUUSD'
+};
+
+const pages = [
+  {id:'overview', label:'Thị Trường', short:'Tổng Quan', icon:'⌂'},
+  {id:'liquidity', label:'Liquidity Map', short:'Liquidity Map', icon:'▤'},
+  {id:'smc', label:'SMC Engine', short:'SMC Engine', icon:'⌁'},
+  {id:'radar', label:'Signal Radar', short:'Signal Radar', icon:'◎'},
+  {id:'ai', label:'AI Analyst', short:'AI Analyst', icon:'✦'},
+  {id:'setup', label:'Trade Setup', short:'Trade Setup', icon:'◉'}
+];
+
+const pageMeta = {
+  overview:{title:'Tổng Quan', subtitle:'Toàn cảnh hệ thống và trạng thái thị trường hiện tại'},
+  liquidity:{title:'Liquidity Map', subtitle:'Bản đồ thanh khoản & dòng tiền Smart Money'},
+  smc:{title:'SMC Engine', subtitle:'Phân tích cấu trúc thị trường • Thanh khoản • Smart Money Concepts'},
+  radar:{title:'Signal Radar', subtitle:'Quét thị trường & phát hiện cơ hội giao dịch theo thanh khoản và SMC'},
+  ai:{title:'AI Analyst', subtitle:'Phân tích thị trường bằng trí tuệ nhân tạo'},
+  setup:{title:'Trade Setup', subtitle:'Phân tích setup giao dịch với confluence đa yếu tố'}
+};
+
+const signalCards = [
+  {pair:'XAUUSD', price:'2,673.42', dir:'BUY', score:84, setup:'SMC: CHoCH + OB', lq:'LQ: Sweep'},
+  {pair:'BTCUSDT', price:'106,482.3', dir:'BUY', score:78, setup:'SMC: BOS', lq:'LQ: Demand'},
+  {pair:'ETHUSDT', price:'3,982.16', dir:'SELL', score:76, setup:'SMC: LQ Grab', lq:'LQ: Supply'},
+  {pair:'USOIL', price:'72.84', dir:'SELL', score:81, setup:'SMC: BOS', lq:'LQ: Buy-side'},
+  {pair:'GBPUSD', price:'1.2748', dir:'BUY', score:72, setup:'SMC: CHoCH', lq:'LQ: FVG'},
+  {pair:'USDJPY', price:'151.37', dir:'SELL', score:69, setup:'SMC: OB', lq:'LQ: Sweep'}
+];
+
+function topNav(){
+  const nav = document.getElementById('topNav');
+  nav.innerHTML = pages.map(p => `<button data-page="${p.id}" class="${appState.page===p.id?'active':''}"><span class="nicon">${p.icon}</span>${p.label}</button>`).join('');
+}
+function sideNav(){
+  const side = document.getElementById('sideNav');
+  side.innerHTML = pages.map(p => `<button data-page="${p.id}" class="${appState.page===p.id?'active':''}"><span class="nicon">${p.icon}</span><span class="txt">${p.short}</span></button>`).join('');
+}
+
+function shellHeader(extraRight=''){
+  const meta = pageMeta[appState.page];
+  return `
+  <div class="panel">
+    <div class="panel-header spread">
+      <div>
+        <div class="title">${meta.title}</div>
+        <div class="subtitle">${meta.subtitle}</div>
+      </div>
+      ${extraRight}
+    </div>
+    <div class="panel-body">
+      <div class="select-row">
+        <div class="select-box"><span class="coin">◆</span><span>${appState.asset}</span><span style="margin-left:auto;opacity:.7">⌄</span></div>
+        <div class="tabs-wrap" data-group="timeframe">
+          ${['M1','M5','M15','M30','H1','H4','D1'].map(tf=>`<button data-tf="${tf}" class="${appState.timeframe===tf?'active':''}">${tf}</button>`).join('')}
+        </div>
+        <div class="tabs-wrap" data-group="chartMode">
+          ${['Biểu đồ','Heatmap','Cấu trúc'].map(m=>`<button data-mode="${m}" class="${appState.chartMode===m?'active':''}">${m}</button>`).join('')}
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function toolBar(){
+  return `<div class="toolbar">${['↖','╱','⌁','□','T','↕','◎','⊕','◇'].map(x=>`<button title="${x}">${x}</button>`).join('')}</div>`;
+}
+
+function buildChartSVG(type='liquidity'){
+  let topColor = type==='liquidity' ? '#ff9f1f' : '#ffb421';
+  let bottomColor = '#12d8a0';
+  let extra = '';
+  if(appState.chartMode==='Heatmap') extra += `<text x="748" y="54" fill="#ffd579" font-size="16" font-weight="700">Heatmap emphasis</text>`;
+  if(appState.chartMode==='Cấu trúc') extra += `<path d="M200 175V150H410" stroke="#23ecb1" stroke-width="1.7" stroke-dasharray="6 5" fill="none"/><path d="M448 169V128H626" stroke="#23ecb1" stroke-width="1.7" stroke-dasharray="6 5" fill="none"/>`;
+  if(type==='smc') extra += `<rect x="164" y="226" width="278" height="42" rx="2" fill="#c2393c" fill-opacity=".22" stroke="#b14d56"/><text x="240" y="252" fill="#ffb6b6" font-size="17" font-weight="700">OB (Bearish)</text>`;
+  else extra += `<rect x="164" y="226" width="278" height="42" rx="2" fill="#c2393c" fill-opacity=".22" stroke="#b14d56"/><text x="240" y="252" fill="#ffb6b6" font-size="17" font-weight="700">OB</text>`;
+  return `
+  <svg viewBox="0 0 1000 430" preserveAspectRatio="none" role="img" aria-label="Demo chart">
+    <defs>
+      <linearGradient id="bggrad" x2="0" y2="1"><stop stop-color="#0b1016"/><stop offset="1" stop-color="#06090e"/></linearGradient>
+      <linearGradient id="warm" x2="1"><stop stop-color="#ff6c00" stop-opacity="0.06"/><stop offset="0.72" stop-color="${topColor}" stop-opacity="0.9"/><stop offset="1" stop-color="${topColor}" stop-opacity="0.14"/></linearGradient>
+      <linearGradient id="cool" x2="1"><stop stop-color="#00a581" stop-opacity="0.2"/><stop offset="0.7" stop-color="${bottomColor}" stop-opacity="0.92"/><stop offset="1" stop-color="#007765" stop-opacity="0.1"/></linearGradient>
+      <filter id="glow"><feGaussianBlur stdDeviation="3"/></filter>
+      <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 6 3 0 6" fill="none" stroke="#5af8b5" stroke-width="1.4"/></marker>
+    </defs>
+    <rect width="1000" height="430" fill="url(#bggrad)"/>
+    <g stroke="#32404c" stroke-opacity=".25" stroke-width="1">
+      ${Array.from({length:10},(_,i)=>`<path d="M${i*91} 0V430"/>`).join('')}
+      ${Array.from({length:9},(_,i)=>`<path d="M0 ${16+i*48}H915"/>`).join('')}
+    </g>
+    <g>
+      ${Array.from({length:18},(_,i)=>`<rect x="${-30+i*55}" y="38" width="${130 + (i%3)*85}" height="${2+(i%2)}" fill="url(#warm)" opacity="${0.32 + (i%5)*0.11}"/>`).join('')}
+      ${Array.from({length:16},(_,i)=>`<rect x="${-20+i*60}" y="340" width="${120 + (i%4)*95}" height="${2+(i%2)}" fill="url(#cool)" opacity="${0.26 + (i%5)*0.12}"/>`).join('')}
+      <rect x="0" y="34" width="915" height="18" fill="#ff9c00" opacity=".12" filter="url(#glow)"/>
+      <rect x="0" y="356" width="915" height="18" fill="#10d2a3" opacity=".12" filter="url(#glow)"/>
+      ${extra}
+      <text x="28" y="24" fill="#ffd26d" font-size="17" font-weight="700">Buy-side Liquidity</text>
+      <text x="28" y="395" fill="#56f6d7" font-size="17" font-weight="700">Sell-side Liquidity</text>
+      <text x="316" y="160" fill="#36eec0" font-size="16" font-weight="700">CHoCH</text>
+      <text x="546" y="120" fill="#36eec0" font-size="16" font-weight="700">BOS</text>
+      <rect x="625" y="195" width="250" height="48" rx="3" fill="#326ab3" fill-opacity=".22" stroke="#5187b5"/>
+      <text x="826" y="224" fill="#bddcff" font-size="17" font-weight="700">FVG</text>
+      <path d="M572 360 606 340" stroke="#ffbf25" stroke-width="1.6"/><circle cx="570" cy="361" r="16" fill="#ffb81d" fill-opacity=".14" stroke="#ffc72d"/><circle cx="570" cy="361" r="4.5" fill="#ffe379"/>
+      <rect x="608" y="326" width="150" height="28" rx="7" fill="#211703" stroke="#ffcf4c" stroke-opacity=".65"/><text x="683" y="345" text-anchor="middle" fill="#ffcf4c" font-size="15" font-weight="700">Liquidity Sweep</text>
+      <path d="M812 93 842 123" stroke="#ffe178" stroke-width="1.7" stroke-dasharray="5 4" fill="none"/>
+      <path d="M842 123 898 46" stroke="#54f7b1" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+      ${candles()}
+    </g>
+    <rect x="915" width="85" height="430" fill="#0d1117"/>
+    <path d="M915 0V430" stroke="#363843"/>
+    ${['2,684.00','2,680.00','2,676.00','2,672.00','2,668.00','2,664.00','2,660.00','2,656.00'].map((p,i)=>`<text x="994" y="${25+i*51}" font-size="14" fill="#e2e4eb" text-anchor="end">${p}</text>`).join('')}
+    <rect x="916" y="120" width="84" height="25" rx="3" fill="#0b9f70"/><text x="958" y="137" fill="#fff" font-size="14" text-anchor="middle">2,673.42</text>
+  </svg>`;
+}
+
+function candles(){
+  const pts = [90,126,164,267,248,205,242,294,246,203,150,212,240,325,350,273,233,184,148,110,84,92];
+  let out='';
+  let last=77;
+  for(let i=0;i<82;i++){
+    const x = 14 + i*9.6;
+    const a = Math.floor(i/4), b = Math.min(a+1, pts.length-1), t = (i%4)/4;
+    let close = pts[a] + (pts[b]-pts[a])*t + ((i%5)-2)*3.5;
+    let open = last + (((i%3)-1)*5);
+    if(i===57){close=343;open=318}
+    if(i===58){open=347;close=298}
+    const high=Math.min(open,close)-7-((i%4)*2.2), low=Math.max(open,close)+7+((i%5)*1.7)+(i===57?18:0);
+    const up = close < open;
+    const col = up ? '#16ddb0' : '#f34551';
+    out += `<line x1="${x}" y1="${high}" x2="${x}" y2="${low}" stroke="${col}" stroke-width="1.05"/>`;
+    out += `<rect x="${x-3.2}" y="${Math.min(open,close)}" width="6.4" height="${Math.max(2, Math.abs(close-open))}" fill="${col}"/>`;
+    last = close;
+  }
+  return out;
+}
+
+function commonMetrics(){
+  return `
+  <div class="metrics-grid">
+    <div class="panel metric-card"><div class="label">Setup Score ⓘ</div><div class="big-score">84 <small>/ 100</small></div><div class="segments">${'<span class="on"></span>'.repeat(6)}<span></span></div></div>
+    <div class="panel metric-card"><div class="label">Confluence ⓘ</div><div class="conf-list"><div class="conf-item">SMC (Cấu trúc)<span class="ok">✓</span></div><div class="conf-item">Liquidity (Thanh khoản)<span class="ok">✓</span></div><div class="conf-item">Quant (Động lượng)<span class="ok">✓</span></div></div></div>
+    <div class="panel metric-card"><div class="label">Trạng thái thị trường</div><div class="status-word">Bullish ↗</div><div class="note">Đang chờ xác nhận</div></div>
+    <div class="panel metric-card"><div class="label">Thông số tham khảo</div><div class="kv">Vùng vào lệnh<strong>2,668 – 2,670</strong></div><div class="kv">SL gợi ý<strong>2,664</strong></div><div class="kv">TP gợi ý<strong>2,680 – 2,684</strong></div></div>
+  </div>`;
+}
+
+function trackerSection(){
+  return `<div class="panel tracker"><div class="tracker-top"><div><strong>Setup Tracker</strong> — Vòng đời cơ hội giao dịch</div><div style="display:flex;align-items:center;gap:8px;font-size:12px">Tiến độ: 80%<div class="segments">${'<span class="on"></span>'.repeat(4)}<span></span></div></div></div><div class="stage-row"><div class="stage"><div class="num">✓</div>1. Phát hiện<br>vùng thanh khoản</div><div class="stage"><div class="num">✓</div>2. Quét thanh khoản<br>(Sweep)</div><div class="stage"><div class="num">✓</div>3. Thay đổi cấu trúc<br>(CHoCH / BOS)</div><div class="stage current"><div class="num">4</div>4. Chờ phản ứng<br>vùng FVG</div><div class="stage pending"><div class="num">5</div>5. Xác nhận setup<br>& vào lệnh</div></div><div class="footnote">Bản demo tương tác bằng dữ liệu giả lập cố định. Không có API, không có feed realtime, không phải tín hiệu giao dịch thật.</div></div>`;
+}
+
+function pageLiquidity(){
+  return {
+    left: shellHeader('<div class="tag">Trang: Liquidity Map</div>') + `
+      <div class="panel"><div class="panel-body"><div class="chart-shell">${toolBar()}<div class="chart-wrap">${buildChartSVG('liquidity')}</div></div></div></div>
+      ${commonMetrics()}
+      <div class="panel"><div class="panel-header"><div class="title">Dữ liệu phụ trợ</div><div class="subtitle">Volume • Các vùng thanh khoản quan trọng • Trạng thái setup</div></div><div class="panel-body"><div class="dual-card"><div class="panel" style="background:transparent;border-color:#2a313b"><div class="panel-body"><div class="label">Khối lượng (Volume)</div><svg viewBox="0 0 400 130" style="width:100%;height:120px"><rect width="400" height="130" fill="transparent"/>${Array.from({length:18},(_,i)=>`<rect x="${i*21+10}" y="${85-(i%5)*8-(i>10?20:0)}" width="14" height="${40+(i%5)*8+(i>10?20:0)}" fill="${i%2?'#ff4959':'#18dca1'}" opacity=".9"/>`).join('')}</svg></div></div><div class="panel" style="background:transparent;border-color:#2a313b"><div class="panel-body"><div class="label">Các vùng thanh khoản quan trọng</div><div class="kv"><span>Buy-side</span><strong>2,680 – 2,684</strong></div><div class="kv"><span>Sell-side</span><strong>2,656 – 2,660</strong></div><div class="kv"><span>FVG</span><strong>2,668 – 2,670</strong></div><div class="kv"><span>Trạng thái</span><strong style="color:var(--green)">Đang theo dõi</strong></div></div></div></div></div></div></div>
+      ${trackerSection()}`,
+    right: aiAnalystRight(true)
+  }
+}
+
+function aiAnalystRight(includeLegend=false){
+  return `
+    <div class="panel ai-card"><div class="panel-header"><div class="title">AI Analyst</div><span class="tag pro">Pro</span></div><div class="panel-body"><div class="hero"><div class="ai-orb"><span>AI</span></div><div class="ai-title"><small>Nhận định thị trường</small><strong>Cấu trúc tăng (Bullish)</strong><span class="pill">Độ tin cậy demo: 84%</span></div></div><p class="ai-copy">Giá vừa quét thanh khoản phía dưới và xuất hiện CHoCH, xác nhận sự thay đổi cấu trúc sang tăng. Hệ thống đang theo dõi phản ứng tại vùng FVG 2,668 – 2,670 để đánh giá điểm vào lệnh.</p></div></div>
+    <div class="panel"><div class="panel-header"><div class="title">Kịch bản giao dịch</div></div><div class="panel-body scenario-grid"><div class="scenario green"><div class="arrow">↗</div><div><strong>Kịch bản chính (64%)</strong><div>Hồi về FVG → tiếp tục tăng lên 2,680 – 2,684</div></div></div><div class="scenario red"><div class="arrow">↘</div><div><strong>Kịch bản phụ (36%)</strong><div>Phá vỡ 2,664 → quay về 2,660</div></div></div></div></div>
+    ${includeLegend ? `<div class="panel"><div class="panel-header"><div class="title">Chú thích</div></div><div class="panel-body"><div class="list"><div class="item">Thanh khoản mạnh (Liquidity Pool)</div><div class="item">FVG — Vùng mất cân bằng</div><div class="item">OB — Order Block</div><div class="item">CHoCH / BOS — Thay đổi cấu trúc / Phá vỡ cấu trúc</div><div class="item">Liquidity Sweep — Quét thanh khoản</div></div></div></div>` : ''}
+    <div class="panel"><div class="panel-header"><div class="title">Thống kê mô hình (XAUUSD)</div></div><div class="panel-body"><div class="bar-row"><span class="tf">M15</span><div class="bar"><span style="width:68.4%"></span></div><strong>68.4%</strong></div><div class="bar-row"><span class="tf">M30</span><div class="bar"><span style="width:71.2%"></span></div><strong>71.2%</strong></div><div class="bar-row"><span class="tf">H1</span><div class="bar"><span style="width:65.7%"></span></div><strong>65.7%</strong></div></div></div>`;
+}
+
+function pageSmc(){
+  return {
+    left: shellHeader('<div class="tag">Trang: SMC Engine</div>') + `
+      <div class="panel"><div class="panel-body"><div class="chart-shell">${toolBar()}<div class="chart-wrap">${buildChartSVG('smc')}</div></div></div></div>
+      <div class="metrics-grid">
+        <div class="panel metric-card"><div class="label">Động lượng</div><div class="big-score" style="font-size:36px;color:var(--green)">Tăng mạnh</div><div class="note">Momentum nghiêng về phe mua</div></div>
+        <div class="panel metric-card"><div class="label">Thanh khoản</div><div class="big-score" style="font-size:36px;color:var(--green)">Đã quét</div><div class="note">Sell-side sweep đã hoàn tất</div></div>
+        <div class="panel metric-card"><div class="label">Vùng quan trọng</div><div class="big-score" style="font-size:32px;color:var(--blue)">FVG • OB</div><div class="note">2,668 – 2,670 là vùng quan sát</div></div>
+        <div class="panel metric-card"><div class="label">Độ tin cậy</div><div class="big-score" style="font-size:34px;color:var(--green)">84%</div><div class="note">Xác nhận bởi cấu trúc & thanh khoản</div></div>
+      </div>
+      <div class="panel"><div class="panel-header"><div class="title">Event Timeline</div><div class="subtitle">Vòng đời setup hiện tại</div></div><div class="panel-body"><div class="timeline"><div class="tl">14:20<br>Phát hiện vùng thanh khoản</div><div class="tl">14:47<br>Quét thanh khoản</div><div class="tl">15:05<br>CHoCH / BOS</div><div class="tl" style="border-color:#bf8e2b;color:#ffd872">Đang diễn ra<br>Chờ phản ứng FVG</div><div class="tl">—<br>Xác nhận setup</div></div></div></div>` + trackerSection(),
+    right: `
+      <div class="panel"><div class="panel-header"><div class="title">Setup Score</div></div><div class="panel-body"><div class="big-score">84 <small>/100</small></div><div class="segments">${'<span class="on"></span>'.repeat(6)}<span></span></div></div></div>
+      <div class="panel"><div class="panel-header"><div class="title">Market Structure</div></div><div class="panel-body"><div class="hero" style="display:flex;gap:12px;align-items:center"><div style="width:56px;height:56px;border-radius:14px;border:1px solid #0e7e59;background:radial-gradient(circle at 45% 35%,rgba(29,255,182,.18),rgba(5,35,25,.7));display:grid;place-items:center;font-size:28px">🐂</div><div><strong style="display:block;font-size:24px;color:var(--green)">Cấu trúc tăng (Bullish)</strong><div class="filter-wrap" style="margin-top:8px"><span class="filter-chip active">CHoCH ✓</span><span class="filter-chip active">BOS ✓</span><span class="filter-chip">Xu hướng ↑</span></div></div></div></div></div>
+      <div class="panel"><div class="panel-header"><div class="title">Kịch bản giao dịch</div></div><div class="panel-body scenario-grid"><div class="scenario green"><div class="arrow">↗</div><div><strong>Kịch bản chính (64%)</strong><div>Hồi về FVG → tiếp tục tăng lên 2,680 – 2,684</div></div></div><div class="scenario red"><div class="arrow">↘</div><div><strong>Kịch bản phụ (36%)</strong><div>Phá vỡ 2,664 → quay về 2,660</div></div></div></div></div>
+      <div class="panel"><div class="panel-header"><div class="title">AI Analyst</div><span class="tag pro">Pro</span></div><div class="panel-body"><p class="ai-copy">Giá vừa quét thanh khoản phía dưới và xuất hiện CHoCH, xác nhận sự thay đổi cấu trúc sang tăng. Hệ thống đang theo dõi phản ứng tại vùng FVG 2,668 – 2,670 để tìm điểm vào lệnh theo xu hướng.</p></div></div>`
+  }
+}
+
+function pageRadar(){
+  const cards = signalCards.map(s => `<div class="signal-card ${s.dir==='BUY'?'buycard':'sellcard'} ${appState.selectedSignal===s.pair?'active':''}" data-signal="${s.pair}"><div class="head"><div><div class="pair">${s.pair}</div><div class="price">${s.price}</div></div><div class="confidence-stack"><span class="badge ${s.dir==='BUY'?'buy':'sell'}">${s.dir}</span><strong>${s.score}%</strong></div></div><div style="display:flex;gap:6px;flex-wrap:wrap"><span class="tag">${s.setup}</span><span class="tag">${s.lq}</span></div></div>`).join('');
+  return {
+    left: `
+      <div class="panel"><div class="panel-header spread"><div><div class="title">Signal Radar</div><div class="subtitle">Quét thị trường & phát hiện cơ hội giao dịch theo thanh khoản và SMC</div></div><button class="action-btn primary" id="scanNowBtn">AI Scan Market</button></div><div class="panel-body"><div class="radar-shell"><div class="panel" style="background:transparent;border-color:#2c333d"><div class="panel-body"><svg class="radar-svg" viewBox="0 0 300 300"><defs><radialGradient id="rg"><stop offset="0" stop-color="#ff4949" stop-opacity=".1"/><stop offset="1" stop-color="#ff4949" stop-opacity="0"/></radialGradient></defs><rect width="300" height="300" rx="18" fill="#0c1016"/><circle cx="150" cy="150" r="110" stroke="#7a2630" stroke-width="2" fill="url(#rg)"/><circle cx="150" cy="150" r="84" stroke="#632630" stroke-width="1" fill="none"/><circle cx="150" cy="150" r="57" stroke="#51212a" stroke-width="1" fill="none"/><circle cx="150" cy="150" r="28" stroke="#451c25" stroke-width="1" fill="none"/><path d="M40 150H260M150 40V260" stroke="#3b1c22"/><path d="M150 150 L235 96" stroke="#ff4c5d" stroke-width="3"/><path d="M150 150 L211 225" stroke="#ff2b47" stroke-width="2" opacity=".5"/><circle cx="118" cy="92" r="5" fill="#22ebb0"/><circle cx="208" cy="96" r="6" fill="#ff6a7a"/><circle cx="208" cy="205" r="5" fill="#22ebb0"/><circle cx="90" cy="183" r="5" fill="#22ebb0"/><circle cx="176" cy="165" r="4" fill="#ffce54"/><text x="150" y="160" text-anchor="middle" fill="#fff" font-size="18" font-weight="800">LONGX</text><text x="150" y="180" text-anchor="middle" fill="#ff7d89" font-size="12">SIGNAL RADAR</text></svg></div></div><div class="signal-grid">${cards}</div></div></div></div>
+      <div class="kpi-grid"><div class="panel kpi"><div class="label">Tín hiệu đang hoạt động</div><div class="num" style="color:var(--green)">12</div><div class="delta" style="color:var(--green)">▲ +3</div></div><div class="panel kpi"><div class="label">Tỷ lệ thành công (7 ngày)</div><div class="num">78.4%</div><div class="delta" style="color:var(--green)">Ổn định</div></div><div class="panel kpi"><div class="label">Cơ hội chất lượng (A trở lên)</div><div class="num" style="color:var(--gold)">5</div><div class="delta" style="color:var(--gold)">Đáng chú ý</div></div><div class="panel kpi"><div class="label">Thiết lập mới hôm nay</div><div class="num">18</div><div class="delta" style="color:var(--green)">▲ +6</div></div></div>
+      <div class="panel"><div class="panel-header spread"><div class="title">Danh sách tín hiệu mới nhất</div><button class="action-btn">Xem tất cả →</button></div><div class="panel-body table-wrap"><table class="table"><thead><tr><th>Thời gian</th><th>Cặp giao dịch</th><th>Tín hiệu</th><th>Thiết lập</th><th>Điểm</th><th>Độ tin cậy</th><th>Trạng thái</th></tr></thead><tbody>${signalCards.map((s,i)=>`<tr><td>14:${28+i}</td><td>${s.pair}</td><td><span class="badge ${s.dir==='BUY'?'buy':'sell'}">${s.dir}</span></td><td>${s.setup} + ${s.lq}</td><td><span class="grade">${['A','A-','B+','A','A-','B+'][i]}</span></td><td>${s.score}%</td><td>${i===4?'Chờ xác nhận':'Đang chạy'}</td></tr>`).join('')}</tbody></table></div></div>`,
+    right: `
+      <div class="panel"><div class="panel-header"><div class="title">Bộ lọc tín hiệu</div></div><div class="panel-body"><div class="filter-wrap"><button class="filter-chip active">Tất cả</button><button class="filter-chip">BUY</button><button class="filter-chip">SELL</button></div><div style="margin-top:14px" class="label">Độ tin cậy ≥ 70%</div><div class="gauge"><span style="width:70%"></span></div></div></div>
+      <div class="panel"><div class="panel-header"><div class="title">Tổng quan thị trường</div></div><div class="panel-body market-gauge"><div style="font-size:38px;font-weight:900;color:var(--green)">Bullish</div><div class="gauge"><span style="width:68%"></span></div><div class="kv"><span>Xu hướng</span><strong style="color:var(--green)">Tăng</strong></div><div class="kv"><span>Thanh khoản</span><strong>Cao</strong></div><div class="kv"><span>Biến động</span><strong>Trung bình</strong></div><div class="kv"><span>Tâm lý</span><strong>Tích cực</strong></div></div></div>
+      <div class="panel"><div class="panel-header"><div class="title">Sức mạnh tương đối (RS)</div></div><div class="panel-body meter-list">${[['XAUUSD',89],['BTCUSDT',82],['ETHUSDT',76],['GBPUSD',68],['USOIL',62],['USDJPY',58]].map(([n,v])=>`<div class="meter"><div>${n}<div class="mbar"><span style="width:${v}%"></span></div></div><strong>${v}%</strong></div>`).join('')}</div></div>`
+  }
+}
+
+function pageAi(){
+  return {
+    left: `
+      <div class="panel"><div class="panel-header"><div><div class="title">AI Analyst</div><div class="subtitle">Phân tích thị trường bằng trí tuệ nhân tạo</div></div><div class="tag">Cập nhật: 12/12/2026 22:40 (GMT+7)</div></div><div class="panel-body"><div class="dual-card"><div class="panel" style="background:transparent;border-color:#2b333d"><div class="panel-body"><div class="hero"><div class="ai-orb"><span>AI</span></div><div class="ai-title"><small>Xu hướng chính</small><strong>Tăng (Bullish)</strong><span class="pill">Độ tin cậy 84%</span></div></div><p class="ai-copy">Giá vừa quét thanh khoản phía dưới và xuất hiện CHoCH, xác nhận thay đổi cấu trúc tăng. Động lượng hiện tại ủng hộ kịch bản tiếp diễn tăng, với vùng FVG 2,668 – 2,670 là khu vực quan sát phản ứng để tìm điểm vào lệnh.</p></div></div><div class="panel" style="background:transparent;border-color:#2b333d"><div class="panel-body"><div class="chart-wrap" style="height:280px">${buildChartSVG('ai')}</div></div></div></div></div></div>
+      <div class="dual-card"><div class="panel scenario-box"><div class="label" style="color:var(--green)">Kịch bản chính (Bullish)</div><div class="list"><div class="item">Điều kiện: Giữ vững trên 2,668 và phản ứng tích cực tại vùng FVG</div><div class="item">Mục tiêu: 2,680 – 2,684</div><div class="item">Vô hiệu: Phá vỡ 2,664</div></div></div><div class="panel scenario-box"><div class="label" style="color:#ff5964">Kịch bản phụ (Bearish)</div><div class="list"><div class="item">Điều kiện: Phá vỡ 2,664 và đóng nến dưới vùng cấu trúc gần nhất</div><div class="item">Mục tiêu: 2,660 – 2,656</div><div class="item">Vô hiệu: Quay lại trên 2,668</div></div></div></div>
+      <div class="panel"><div class="panel-header"><div class="title">Điểm nhấn thị trường</div></div><div class="panel-body list"><div class="item">Thanh khoản: Vùng sell-side đã bị quét, áp lực bán suy yếu.</div><div class="item">Cấu trúc: Xuất hiện CHoCH, xu hướng ngắn hạn chuyển tăng.</div><div class="item">Vùng quan trọng: FVG 2,668 – 2,670 đang chờ phản ứng.</div><div class="item">Rủi ro: Mất hiệu lực nếu giá phá vỡ 2,664.</div></div></div>
+      ${trackerSection()}`,
+    right: `
+      <div class="panel"><div class="panel-header"><div class="title">Tâm lý thị trường</div></div><div class="panel-body"><div class="kv"><span>🐂 Bulls</span><strong style="color:var(--green)">64%</strong></div><div class="kv"><span>🐻 Bears</span><strong style="color:#ff5661">36%</strong></div><div class="gauge"><span style="width:64%"></span></div></div></div>
+      <div class="panel"><div class="panel-header"><div class="title">Thanh khoản & Dòng tiền</div></div><div class="panel-body mini-grid"><div class="small-stat"><div class="label">Thanh khoản</div><div class="value" style="font-size:26px;color:var(--green)">Cao</div></div><div class="small-stat"><div class="label">Động lượng</div><div class="value" style="font-size:26px;color:var(--green)">+2.8%</div></div><div class="small-stat"><div class="label">Biến động</div><div class="value" style="font-size:26px;color:var(--gold)">ATR</div></div><div class="small-stat"><div class="label">Confluence</div><div class="value" style="font-size:26px;color:var(--blue)">84%</div></div></div></div>
+      <div class="panel"><div class="panel-header"><div class="title">Chỉ số đồng thuận</div></div><div class="panel-body"><div class="confluence-gauge"><div style="position:relative;display:grid;place-items:center"><div class="circle-progress"></div><strong>84%</strong></div><div class="list"><div class="item">SMC (Cấu trúc) ✓</div><div class="item">Liquidity (Thanh khoản) ✓</div><div class="item">Quant (Động lượng) ✓</div><div class="item">Dòng tiền (Volume) ✓</div></div></div></div></div>`
+  }
+}
+
+function pageSetup(){
+  return {
+    left: shellHeader('<div class="tag">Trang: Trade Setup</div>') + `
+      <div class="panel"><div class="panel-body"><div class="chart-shell">${toolBar()}<div class="chart-wrap">${buildChartSVG('setup')}</div></div></div></div>
+      ${commonMetrics()}
+      <div class="panel"><div class="panel-header"><div class="title">Trade Tracker (7 ngày gần nhất)</div></div><div class="panel-body"><div class="kpi-grid"><div class="small-stat"><div class="label">Tổng lệnh</div><div class="value">12</div></div><div class="small-stat"><div class="label">Thắng</div><div class="value" style="color:var(--green)">8</div></div><div class="small-stat"><div class="label">Tỷ lệ thắng</div><div class="value">66.7%</div></div><div class="small-stat"><div class="label">Lợi nhuận (R)</div><div class="value" style="color:var(--green)">+12.4R</div></div></div></div></div>`,
+    right: `
+      <div class="panel"><div class="panel-header"><div class="title">Thông tin Setup</div><span class="badge buy">LONG</span></div><div class="panel-body"><div class="kv">Entry (Vào lệnh)<strong>2,668.00</strong></div><div class="kv">Stop Loss (Cắt lỗ)<strong>2,664.00</strong></div><div class="kv">Take Profit 1 (TP1)<strong>2,680.00</strong></div><div class="kv">Take Profit 2 (TP2)<strong>2,684.00</strong></div><div class="kv">R:R (TP1)<strong>3.00</strong></div><div class="kv">R:R (TP2)<strong>4.00</strong></div></div></div>
+      <div class="panel"><div class="panel-header"><div class="title">Position Sizing</div></div><div class="panel-body form-stack"><div class="field"><label>Vốn giao dịch</label><div class="input-like">$ 10,000 <span>⌄</span></div></div><div class="field"><label>Rủi ro mỗi lệnh</label><div class="input-like">1.0% <span>⌄</span></div></div><div class="field"><label>Khối lượng đề xuất</label><div class="input-like" style="font-size:30px;font-weight:900;color:var(--green)">0.25 Lot <span style="font-size:14px;color:#fff">$100</span></div></div></div></div>
+      <div class="panel"><div class="panel-header"><div class="title">Execution Checklist</div></div><div class="panel-body checklist"><div class="check done"><div class="box">✓</div>Có quét thanh khoản (Liquidity Sweep)</div><div class="check done"><div class="box">✓</div>Có thay đổi cấu trúc (CHoCH / BOS)</div><div class="check done"><div class="box">✓</div>Vùng vào lệnh hợp lý (OB / FVG)</div><div class="check"><div class="box"></div>R:R tối thiểu ≥ 1:3</div><div class="check"><div class="box"></div>Không có tin tức mạnh ảnh hưởng</div></div></div>
+      <div class="panel"><div class="panel-header"><div class="title">Hành động nhanh</div></div><div class="panel-body action-row"><button class="action-btn primary">Lưu setup</button><button class="action-btn">Xem replay</button><button class="action-btn">Tạo journal</button></div></div>`
+  }
+}
+
+function pageOverview(){
+  return {
+    left: `
+      <div class="kpi-grid"><div class="panel kpi"><div class="label">Market Bias</div><div class="num" style="color:var(--green)">Bullish</div><div class="delta">XAUUSD • M15</div></div><div class="panel kpi"><div class="label">Setup Score</div><div class="num" style="color:var(--gold)">84</div><div class="delta">Độ đồng thuận cao</div></div><div class="panel kpi"><div class="label">Tín hiệu đang hoạt động</div><div class="num">12</div><div class="delta" style="color:var(--green)">▲ +3</div></div><div class="panel kpi"><div class="label">AI Confidence</div><div class="num">84%</div><div class="delta">AI Analyst</div></div></div>
+      <div class="trade-grid"><div class="panel"><div class="panel-header"><div class="title">Bản đồ tổng quan</div></div><div class="panel-body"><div class="chart-wrap" style="height:350px">${buildChartSVG('overview')}</div></div></div><div class="panel"><div class="panel-header"><div class="title">Module Snapshot</div></div><div class="panel-body list"><div class="item"><strong>Liquidity Map</strong><br>Hiển thị vùng buy-side, sell-side, FVG, sweep và mức độ quan trọng.</div><div class="item"><strong>SMC Engine</strong><br>Tập trung vào CHoCH, BOS, OB, FVG và event timeline.</div><div class="item"><strong>Signal Radar</strong><br>Quét nhiều tài sản, xếp hạng tín hiệu và độ tin cậy.</div><div class="item"><strong>AI Analyst</strong><br>Diễn giải thị trường theo kịch bản chính/phụ.</div><div class="item"><strong>Trade Setup</strong><br>Đề xuất entry, SL, TP, lot size và checklist.</div></div></div></div>
+      ${trackerSection()}`,
+    right: aiAnalystRight(false)
+  }
+}
+
+function render(){
+  topNav(); sideNav();
+  let pageData;
+  switch(appState.page){
+    case 'smc': pageData = pageSmc(); break;
+    case 'radar': pageData = pageRadar(); break;
+    case 'ai': pageData = pageAi(); break;
+    case 'setup': pageData = pageSetup(); break;
+    case 'overview': pageData = pageOverview(); break;
+    default: pageData = pageLiquidity();
+  }
+  document.getElementById('leftCol').innerHTML = pageData.left;
+  document.getElementById('rightCol').innerHTML = pageData.right;
+  bindInteractions();
+}
+
+function bindInteractions(){
+  document.querySelectorAll('[data-page]').forEach(btn => btn.onclick = () => { appState.page = btn.dataset.page; render(); });
+  document.querySelectorAll('[data-tf]').forEach(btn => btn.onclick = () => { appState.timeframe = btn.dataset.tf; render(); });
+  document.querySelectorAll('[data-mode]').forEach(btn => btn.onclick = () => { appState.chartMode = btn.dataset.mode; render(); });
+  document.querySelectorAll('[data-signal]').forEach(card => card.onclick = () => { appState.selectedSignal = card.dataset.signal; flash(`Đã chọn tín hiệu ${card.dataset.signal}`); render(); });
+  const scanBtn = document.getElementById('scanNowBtn');
+  if(scanBtn){ scanBtn.onclick = () => { flash('AI Scan Market • Quét demo hoàn tất'); animateKPIs(); }; }
+  document.querySelectorAll('.filter-chip').forEach(chip=>chip.onclick=()=>{chip.parentElement.querySelectorAll('.filter-chip').forEach(c=>c.classList.remove('active'));chip.classList.add('active')});
+  document.querySelectorAll('.action-btn,.toggle-btn,.toolbar button,.icon-btn').forEach(btn => btn.onclick = btn.onclick || (() => flash((btn.textContent || btn.title || 'Action').trim() + ' • demo')));
+}
+
+function flash(text){
+  let toast = document.getElementById('toast');
+  if(!toast){
+    toast = document.createElement('div');
+    toast.id='toast';
+    toast.style.cssText='position:fixed;right:18px;bottom:18px;z-index:9999;padding:12px 15px;border-radius:12px;border:1px solid #6a3038;background:linear-gradient(180deg,#181b22,#0e1117);box-shadow:0 16px 30px rgba(0,0,0,.35), inset 0 0 18px rgba(255,68,88,.05);color:#eef2f8;min-width:260px;opacity:0;transform:translateY(8px);transition:.18s';
+    document.body.appendChild(toast);
+  }
+  toast.textContent = text;
+  toast.style.opacity = '1';
+  toast.style.transform = 'translateY(0)';
+  clearTimeout(window.toastTimer);
+  window.toastTimer = setTimeout(() => { toast.style.opacity='0'; toast.style.transform='translateY(8px)'; }, 1600);
+}
+
+function animateKPIs(){
+  const nodes = document.querySelectorAll('.num,.big-score');
+  nodes.forEach(n => n.style.transform='scale(1.04)');
+  setTimeout(()=>nodes.forEach(n=>n.style.transform=''), 280);
+}
+
+render();
+</script>
+</body>
+</html>
